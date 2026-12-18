@@ -1,11 +1,25 @@
-<div align="center">
+# 1337: Hack The World
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+MMO 3D em **Voxel Art** de hacking urbano para **PC e Android**, com 5 distritos exploráveis, campo de visão dinâmico, alternância de câmera (**Tática**, **3ª Pessoa** e **1ª Pessoa**), 6 mini-games de invasão, reputação por chapéu, missões online cooperativas, chat em tempo real e quartos 3D personalizáveis via Firebase.
 
-  <h1>Built with AI Studio</h2>
+## Deploy na Vercel
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/otavio-dias-leite/1337hacktheworld)
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+1. Suba este projeto para o repositório `https://github.com/otavio-dias-leite/1337hacktheworld`.
+2. Clique no botão **Deploy with Vercel** acima (ou importe o repositório no painel da Vercel).
+3. A configuração de build (`Vite` + `dist` + rewrites SPA) já está pronta em `vercel.json`.
+4. No painel do **Firebase Authentication → Settings → Authorized domains**, adicione o domínio final gerado pela Vercel (ex.: `seu-projeto.vercel.app`) para liberar o login com Google em produção.
 
-</div>
+## Desenvolvimento Local
+
+```bash
+npm install
+npm run dev
+```
+
+## Build de Produção
+
+```bash
+npm run build
+```

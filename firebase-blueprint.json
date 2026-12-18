@@ -1,0 +1,354 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Public MMO hacker profile, reputation standing, hardware room inventory, and world sector position.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-\\. ]+$"
+        },
+        "hatRank": {
+          "type": "string",
+          "enum": ["green", "script_kiddie", "grey", "black", "white"]
+        },
+        "level": {
+          "type": "number"
+        },
+        "xp": {
+          "type": "number"
+        },
+        "credits": {
+          "type": "number"
+        },
+        "repWhite": {
+          "type": "number"
+        },
+        "repGrey": {
+          "type": "number"
+        },
+        "repBlack": {
+          "type": "number"
+        },
+        "repScript": {
+          "type": "number"
+        },
+        "hackedCount": {
+          "type": "number"
+        },
+        "roomItems": {
+          "type": "array",
+          "description": "Bounded list (max 20) of purchased hardware item IDs placed in the player's 3D room."
+        },
+        "roomTheme": {
+          "type": "string",
+          "enum": ["slate", "amber", "emerald", "crimson"]
+        },
+        "roomKudos": {
+          "type": "number"
+        },
+        "posX": {
+          "type": "number"
+        },
+        "posZ": {
+          "type": "number"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "handle",
+        "hatRank",
+        "level",
+        "xp",
+        "credits",
+        "repWhite",
+        "repGrey",
+        "repBlack",
+        "repScript",
+        "hackedCount",
+        "roomItems",
+        "roomTheme",
+        "roomKudos",
+        "posX",
+        "posZ",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlayerSecret": {
+      "title": "PlayerSecret",
+      "description": "Owner-only private account preferences and metadata isolated from public MMO documents.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "soundEnabled": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "soundEnabled", "updatedAt"]
+    },
+    "OnlineMission": {
+      "title": "OnlineMission",
+      "description": "Shared online hacking contract or raid event players can create, join, and complete together.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "enum": ["white", "grey", "black"]
+        },
+        "sector": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["camera", "turret", "car", "phone", "terminal", "any"]
+        },
+        "targetCount": {
+          "type": "number"
+        },
+        "progressCount": {
+          "type": "number"
+        },
+        "rewardCredits": {
+          "type": "number"
+        },
+        "rewardXp": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "active", "completed"]
+        },
+        "creatorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "creatorHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "participantCount": {
+          "type": "number"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "category",
+        "sector",
+        "targetType",
+        "targetCount",
+        "progressCount",
+        "rewardCredits",
+        "rewardXp",
+        "status",
+        "creatorId",
+        "creatorHandle",
+        "participantCount",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MissionParticipant": {
+      "title": "MissionParticipant",
+      "description": "Subcollection tracking verified participants enrolled in an OnlineMission.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "hatRank": {
+          "type": "string",
+          "enum": ["green", "script_kiddie", "grey", "black", "white"]
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "handle", "hatRank", "joinedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time MMO sector chat log message.",
+      "type": "object",
+      "properties": {
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "hatRank": {
+          "type": "string",
+          "enum": ["green", "script_kiddie", "grey", "black", "white"]
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["all", "events", "squad"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "senderId",
+        "senderHandle",
+        "hatRank",
+        "channel",
+        "text",
+        "isPublic",
+        "createdAt"
+      ]
+    },
+    "RoomGuestbookEntry": {
+      "title": "RoomGuestbookEntry",
+      "description": "Visitor note left inside another player's 3D hacker room.",
+      "type": "object",
+      "properties": {
+        "roomOwnerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "visitorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "visitorHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "roomOwnerId",
+        "visitorId",
+        "visitorHandle",
+        "message",
+        "isPublic",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/players/{playerId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Public MMO player profiles, reputation, 3D room hardware inventory, and plaza coordinates."
+    },
+    "/playerSecrets/{playerId}": {
+      "schema": { "$ref": "#/entities/PlayerSecret" },
+      "description": "Owner-only private preferences isolated from public profiles."
+    },
+    "/missions/{missionId}": {
+      "schema": { "$ref": "#/entities/OnlineMission" },
+      "description": "Shared online hacking missions and sector raids."
+    },
+    "/missions/{missionId}/participants/{participantId}": {
+      "schema": { "$ref": "#/entities/MissionParticipant" },
+      "description": "Participants enrolled in a specific online mission."
+    },
+    "/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Live MMO sector chat messages."
+    },
+    "/roomGuestbook/{entryId}": {
+      "schema": { "$ref": "#/entities/RoomGuestbookEntry" },
+      "description": "Visitor guestbook entries for player rooms."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "1337: Hack The World",
+  "description": "MMO 3D em voxel art de hacking urbano com cidade de 5 distritos, campo de visão dinâmico, câmera em 1ª/3ª pessoa, 6 mini-games de invasão, reputação por chapéu, missões online e quartos personalizáveis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

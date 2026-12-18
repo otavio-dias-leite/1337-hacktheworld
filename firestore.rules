@@ -1,0 +1,312 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidHat(hat) {
+      return hat is string && hat in ['green', 'script_kiddie', 'grey', 'black', 'white'];
+    }
+
+    function isValidRoomTheme(theme) {
+      return theme is string && theme in ['slate', 'amber', 'emerald', 'crimson'];
+    }
+
+    function isValidRoomItems(items) {
+      return items is list
+        && items.size() <= 20
+        && (items.size() == 0 || (items[0] is string && items[0].size() >= 1 && items[0].size() <= 40));
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+    function isValidPlayer(data) {
+      return data.keys().hasAll([
+          'uid', 'handle', 'hatRank', 'level', 'xp', 'credits',
+          'repWhite', 'repGrey', 'repBlack', 'repScript', 'hackedCount',
+          'roomItems', 'roomTheme', 'roomKudos', 'posX', 'posZ',
+          'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'handle', 'hatRank', 'level', 'xp', 'credits',
+          'repWhite', 'repGrey', 'repBlack', 'repScript', 'hackedCount',
+          'roomItems', 'roomTheme', 'roomKudos', 'posX', 'posZ',
+          'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 24
+        && data.handle.matches('^[a-zA-Z0-9_\\-\\. ]+$')
+        && isValidHat(data.hatRank)
+        && data.level is number && data.level >= 1 && data.level <= 99
+        && data.xp is number && data.xp >= 0 && data.xp <= 10000000
+        && data.credits is number && data.credits >= 0 && data.credits <= 10000000
+        && data.repWhite is number && data.repWhite >= 0 && data.repWhite <= 100000
+        && data.repGrey is number && data.repGrey >= 0 && data.repGrey <= 100000
+        && data.repBlack is number && data.repBlack >= 0 && data.repBlack <= 100000
+        && data.repScript is number && data.repScript >= 0 && data.repScript <= 100000
+        && data.hackedCount is number && data.hackedCount >= 0 && data.hackedCount <= 100000
+        && isValidRoomItems(data.roomItems)
+        && isValidRoomTheme(data.roomTheme)
+        && data.roomKudos is number && data.roomKudos >= 0 && data.roomKudos <= 100000
+        && data.posX is number && data.posX >= -200 && data.posX <= 200
+        && data.posZ is number && data.posZ >= -200 && data.posZ <= 200
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlayerSecret(data) {
+      return data.keys().hasAll(['uid', 'soundEnabled', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'soundEnabled', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.soundEnabled is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMission(data) {
+      return data.keys().hasAll([
+          'title', 'description', 'category', 'sector', 'targetType',
+          'targetCount', 'progressCount', 'rewardCredits', 'rewardXp',
+          'status', 'creatorId', 'creatorHandle', 'participantCount',
+          'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'description', 'category', 'sector', 'targetType',
+          'targetCount', 'progressCount', 'rewardCredits', 'rewardXp',
+          'status', 'creatorId', 'creatorHandle', 'participantCount',
+          'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 64
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 200
+        && data.category is string && data.category in ['white', 'grey', 'black']
+        && data.sector is string && data.sector.size() >= 2 && data.sector.size() <= 32
+        && data.targetType is string && data.targetType in ['camera', 'turret', 'car', 'phone', 'terminal', 'any']
+        && data.targetCount is number && data.targetCount >= 1 && data.targetCount <= 20
+        && data.progressCount is number && data.progressCount >= 0 && data.progressCount <= data.targetCount
+        && data.rewardCredits is number && data.rewardCredits >= 50 && data.rewardCredits <= 10000
+        && data.rewardXp is number && data.rewardXp >= 25 && data.rewardXp <= 5000
+        && data.status is string && data.status in ['open', 'active', 'completed']
+        && isValidId(data.creatorId)
+        && data.creatorHandle is string && data.creatorHandle.size() >= 2 && data.creatorHandle.size() <= 24
+        && data.participantCount is number && data.participantCount >= 1 && data.participantCount <= 64
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidParticipant(data) {
+      return data.keys().hasAll(['uid', 'handle', 'hatRank', 'joinedAt'])
+        && data.keys().hasOnly(['uid', 'handle', 'hatRank', 'joinedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 24
+        && isValidHat(data.hatRank)
+        && data.joinedAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['senderId', 'senderHandle', 'hatRank', 'channel', 'text', 'isPublic', 'createdAt'])
+        && data.keys().hasOnly(['senderId', 'senderHandle', 'hatRank', 'channel', 'text', 'isPublic', 'createdAt'])
+        && isValidId(data.senderId)
+        && data.senderId == request.auth.uid
+        && data.senderHandle is string && data.senderHandle.size() >= 2 && data.senderHandle.size() <= 24
+        && isValidHat(data.hatRank)
+        && data.channel is string && data.channel in ['all', 'events', 'squad']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 180
+        && data.isPublic == true
+        && data.createdAt is timestamp;
+    }
+
+    function isValidGuestbookEntry(data) {
+      return data.keys().hasAll(['roomOwnerId', 'visitorId', 'visitorHandle', 'message', 'isPublic', 'createdAt'])
+        && data.keys().hasOnly(['roomOwnerId', 'visitorId', 'visitorHandle', 'message', 'isPublic', 'createdAt'])
+        && isValidId(data.roomOwnerId)
+        && isValidId(data.visitorId)
+        && data.visitorId == request.auth.uid
+        && data.visitorHandle is string && data.visitorHandle.size() >= 2 && data.visitorHandle.size() <= 24
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 140
+        && data.isPublic == true
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection 1: Public Hacker Profiles & 3D Room Showcase ---
+    match /players/{playerId} {
+      allow get: if isSignedIn() && isValidId(playerId)
+        && (existing().isPublic == true || isOwner(playerId));
+
+      allow list: if isSignedIn()
+        && (resource.data.isPublic == true || resource.data.uid == request.auth.uid);
+
+      allow create: if isVerified()
+        && isValidId(playerId)
+        && isOwner(playerId)
+        && isValidPlayer(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().roomKudos == 0;
+
+      allow update: if isVerified()
+        && isValidId(playerId)
+        && isValidPlayer(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Owner updates own progression, room hardware, or world position
+          (
+            isOwner(playerId)
+            && incoming().roomKudos == existing().roomKudos
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'handle', 'hatRank', 'level', 'xp', 'credits',
+              'repWhite', 'repGrey', 'repBlack', 'repScript', 'hackedCount',
+              'roomItems', 'roomTheme', 'posX', 'posZ', 'isPublic', 'updatedAt'
+            ])
+          )
+          ||
+          // Action 2: Visitor gives +1 Kudos to another player's public room
+          (
+            !isOwner(playerId)
+            && existing().isPublic == true
+            && incoming().roomKudos == existing().roomKudos + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['roomKudos', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // --- Collection 2: Private Owner-Only Account Preferences (PII Isolation) ---
+    match /playerSecrets/{playerId} {
+      allow get: if isOwner(playerId) && isValidId(playerId);
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if isVerified()
+        && isValidId(playerId)
+        && isOwner(playerId)
+        && isValidPlayerSecret(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // --- Collection 3: Online Shared Missions & Raids ---
+    match /missions/{missionId} {
+      allow get: if isSignedIn() && isValidId(missionId) && existing().isPublic == true;
+      allow list: if isSignedIn() && resource.data.isPublic == true;
+
+      allow create: if isVerified()
+        && isValidId(missionId)
+        && isValidMission(incoming())
+        && incoming().creatorId == request.auth.uid
+        && incoming().progressCount == 0
+        && incoming().participantCount == 1
+        && incoming().status == 'open'
+        && incoming().isPublic == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(missionId)
+        && isValidMission(incoming())
+        && existing().status != 'completed'
+        && incoming().creatorId == existing().creatorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Player joins mission atomically with participant doc
+          (
+            incoming().participantCount == existing().participantCount + 1
+            && incoming().status in ['open', 'active']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['participantCount', 'status', 'updatedAt'])
+            && existsAfter(/databases/$(database)/documents/missions/$(missionId)/participants/$(request.auth.uid))
+          )
+          ||
+          // Action 2: Enrolled participant or creator advances mission progress
+          (
+            (
+              existing().creatorId == request.auth.uid
+              || exists(/databases/$(database)/documents/missions/$(missionId)/participants/$(request.auth.uid))
+            )
+            && incoming().progressCount >= existing().progressCount
+            && incoming().progressCount <= existing().targetCount
+            && incoming().diff(existing()).affectedKeys().hasOnly(['progressCount', 'status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+
+      // Subcollection: Mission Participants (Master Gate Pattern)
+      match /participants/{participantId} {
+        allow get: if isSignedIn() && isValidId(missionId) && isValidId(participantId)
+          && exists(/databases/$(database)/documents/missions/$(missionId));
+
+        allow list: if isSignedIn()
+          && exists(/databases/$(database)/documents/missions/$(missionId));
+
+        allow create: if isVerified()
+          && isValidId(missionId)
+          && isValidId(participantId)
+          && isOwner(participantId)
+          && isValidParticipant(incoming())
+          && incoming().joinedAt == request.time
+          && get(/databases/$(database)/documents/missions/$(missionId)).data.status != 'completed';
+
+        allow update, delete: if false;
+      }
+    }
+
+    // --- Collection 4: Live MMO Sector Chat ---
+    match /chatMessages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && existing().isPublic == true;
+      allow list: if isSignedIn() && resource.data.isPublic == true;
+
+      allow create: if isVerified()
+        && isValidId(messageId)
+        && isValidChatMessage(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // --- Collection 5: Room Visitor Guestbook ---
+    match /roomGuestbook/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId) && existing().isPublic == true;
+      allow list: if isSignedIn() && resource.data.isPublic == true;
+
+      allow create: if isVerified()
+        && isValidId(entryId)
+        && isValidGuestbookEntry(incoming())
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/players/$(incoming().roomOwnerId));
+
+      allow update, delete: if false;
+    }
+  }
+}
