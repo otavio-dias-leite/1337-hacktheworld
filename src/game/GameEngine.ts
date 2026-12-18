@@ -1889,6 +1889,8 @@ export class GameEngine {
       this.keys.clear();
       this.joyX = 0;
       this.joyZ = 0;
+      this.isPointerDown = false;
+      this.pointerDragged = false;
     }
   };
 
