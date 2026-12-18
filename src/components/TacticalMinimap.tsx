@@ -54,7 +54,19 @@ export const TacticalMinimap: React.FC<TacticalMinimapProps> = ({
         </defs>
 
         <g clipPath="url(#radarClip)">
-          <rect x="0" y="0" width={size} height={size} fill="#070d16" />
+          {/* Dark Ocean Surrounding Tech City Island */}
+          <rect x="0" y="0" width={size} height={size} fill="#051326" />
+          {/* Tech City Concrete Island Landmass (+/-84m) */}
+          <rect
+            x={half + (-84 - playerX) * scale}
+            y={half + (-84 - playerZ) * scale}
+            width={168 * scale}
+            height={168 * scale}
+            fill="#0a111d"
+            stroke="#38bdf8"
+            strokeOpacity="0.45"
+            strokeWidth="1.2"
+          />
 
           {/* Parque BitVerde Lawn Marker */}
           <rect

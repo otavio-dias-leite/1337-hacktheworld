@@ -15,6 +15,9 @@ export interface RoomDynamicHandles {
   roomDrone?: THREE.Group;
   holoMap?: THREE.Mesh;
   serverLeds: THREE.MeshStandardMaterial[];
+  pcHitProxy: THREE.Mesh;
+  doorHitProxy: THREE.Mesh;
+  pcPos: THREE.Vector3;
 }
 
 function rMat(
@@ -65,7 +68,38 @@ export function buildHackerRoomScene(
   const group = new THREE.Group();
   const owned = new Set(ownedItems);
   const accentHex = THEME_ACCENTS[theme] ?? 0x38bdf8;
-  const handles: RoomDynamicHandles = { serverLeds: [] };
+  const pcPos = new THREE.Vector3(-0.5, 0, -2.5);
+  const pcHitProxy = new THREE.Mesh(
+    new THREE.BoxGeometry(3.6, 2.2, 2.0),
+    new THREE.MeshBasicMaterial({ visible: false }),
+  );
+  pcHitProxy.position.set(-0.5, 1.15, -3.4);
+  pcHitProxy.userData.roomAction = 'open_pc';
+  group.add(pcHitProxy);
+
+  // Interior Voxel Apartment Exit Door on back-right wall (unobstructed camera sightline)
+  const doorFrameMat = rMat(0x1f2937, { metalness: 0.45, roughness: 0.4 });
+  const doorPanelMat = rMat(0x283548, { roughness: 0.55 });
+  const doorSignMat = rMat(0x10b981, { emissive: 0x10b981, emissiveIntensity: 2.0 });
+  addBlock(group, 1.62, 2.65, 0.16, 4.52, 1.325, -4.48, doorFrameMat);
+  addBlock(group, 1.36, 2.46, 0.2, 4.52, 1.24, -4.46, doorPanelMat);
+  addBlock(group, 0.12, 0.34, 0.24, 5.02, 1.15, -4.42, rMat(0xf59e0b, { metalness: 0.8 }));
+  addBlock(group, 1.18, 0.22, 0.22, 4.52, 2.84, -4.44, doorSignMat);
+
+  const doorHitProxy = new THREE.Mesh(
+    new THREE.BoxGeometry(1.85, 2.9, 1.0),
+    new THREE.MeshBasicMaterial({ visible: false }),
+  );
+  doorHitProxy.position.set(4.52, 1.45, -4.3);
+  doorHitProxy.userData.roomAction = 'exit_city';
+  group.add(doorHitProxy);
+
+  const handles: RoomDynamicHandles = {
+    serverLeds: [],
+    pcHitProxy,
+    doorHitProxy,
+    pcPos,
+  };
 
   const floorMat = rMat(0xffffff, { map: textures.roomFloorMap, roughness: 0.65 });
   addBlock(group, 11.6, 0.25, 9.6, 0, -0.125, 0, floorMat);
@@ -184,7 +218,7 @@ export function buildHackerRoomScene(
     deskGroup.add(lid);
   }
 
-  // Voxel Mechanical RGB Keyboard + Mug
+  // Voxel Mechanical RGB Keyboard + Mug + Glowing Desk Monitor Indicator
   addBlock(deskGroup, 0.68, 0.05, 0.24, 0, 0.99, 0.32, rMat(0x1e293b, { emissive: accentHex, emissiveIntensity: 0.55 }));
   addBlock(deskGroup, 0.14, 0.18, 0.14, -1.18, 1.05, 0.25, rMat(0xf59e0b));
   group.add(deskGroup);
@@ -217,8 +251,8 @@ export function buildHackerRoomScene(
   const hasCompactPrinter = owned.has('printer_3d_compact');
   if (hasIndustrialPrinter || hasCompactPrinter) {
     const bench = new THREE.Group();
-    bench.position.set(3.25, 0, -3.5);
-    addBlock(bench, 1.9, 0.88, 1.2, 0, 0.44, 0, deskWood);
+    bench.position.set(2.48, 0, -3.55);
+    addBlock(bench, 1.65, 0.88, 1.15, 0, 0.44, 0, deskWood);
 
     const pScale = hasIndustrialPrinter ? 1.26 : 0.94;
     const pColor = hasIndustrialPrinter ? 0xfb923c : 0xf59e0b;

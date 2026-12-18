@@ -6,11 +6,13 @@ import {
   Heart,
   Home,
   MessageSquare,
+  Monitor,
   Printer,
   Send,
   ShoppingBag,
   Users,
   Wifi,
+  Wrench,
 } from 'lucide-react';
 import type {
   GuestbookEntry,
@@ -35,6 +37,8 @@ interface RoomOverlayProps {
   onChangeTheme: (theme: RoomTheme) => void;
   onGiveKudos: (player: PlayerProfile) => void;
   onPostGuestbook: (roomOwnerId: string, message: string) => void;
+  onOpenRoomPc: () => void;
+  onOpenWorkbench: () => void;
 }
 
 const THEMES: Array<{ id: RoomTheme; label: string; color: string }> = [
@@ -58,6 +62,8 @@ export const RoomOverlay: React.FC<RoomOverlayProps> = ({
   onChangeTheme,
   onGiveKudos,
   onPostGuestbook,
+  onOpenRoomPc,
+  onOpenWorkbench,
 }) => {
   const [tab, setTab] = useState<'shop' | 'visit' | 'guestbook'>(
     view === 'visit_room' ? 'visit' : 'shop',
@@ -107,25 +113,43 @@ export const RoomOverlay: React.FC<RoomOverlayProps> = ({
               </span>
             </div>
             <div className="text-[11px] text-slate-400 font-mono-tech">
-              Arraste o mouse ou toque para girar a câmera 3D · Visão +{bonuses.visionBonus.toFixed(1)}m · RAM +{bonuses.ramBonus}
+              WASD andar no quarto · Space pular · Clique no PC ou [E] para usar o 1337-OS · Visão +{bonuses.visionBonus.toFixed(1)}m
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 hud-surface rounded-lg px-4 py-2 font-mono-tech text-xs">
-          <span className="text-slate-400">CRÉDITOS</span>
-          <span className="text-amber-400 font-bold text-base">
-            {myProfile.credits.toLocaleString('pt-BR')} CR
-          </span>
-          {!isMyRoom && (
-            <button
-              type="button"
-              onClick={onSelectMyRoom}
-              className="ml-2 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-sans font-medium cursor-pointer whitespace-nowrap"
-            >
-              Ir ao Meu Quarto
-            </button>
-          )}
+        <div className="flex flex-wrap items-center gap-2 font-mono-tech text-xs">
+          <button
+            type="button"
+            onClick={onOpenRoomPc}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 pixel-btn bg-emerald-500 hover:bg-emerald-400 border-emerald-300 text-slate-950 font-display font-bold text-xs cursor-pointer whitespace-nowrap"
+          >
+            <Monitor className="w-4 h-4" />
+            Usar PC [E]
+          </button>
+          <button
+            type="button"
+            onClick={onOpenWorkbench}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 pixel-btn bg-amber-400 hover:bg-amber-300 border-amber-200 text-slate-950 font-display font-bold text-xs cursor-pointer whitespace-nowrap"
+          >
+            <Wrench className="w-4 h-4" />
+            Bancada [B]
+          </button>
+          <div className="flex items-center gap-2 hud-surface px-3.5 py-2">
+            <span className="text-slate-400">CR</span>
+            <span className="text-amber-400 font-bold text-sm">
+              {myProfile.credits.toLocaleString('pt-BR')}
+            </span>
+            {!isMyRoom && (
+              <button
+                type="button"
+                onClick={onSelectMyRoom}
+                className="ml-1 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-sans font-medium cursor-pointer whitespace-nowrap"
+              >
+                Meu Quarto
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

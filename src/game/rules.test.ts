@@ -25,6 +25,12 @@ import {
   submitDecryptGuess,
   tuneSignal,
 } from './puzzles';
+import {
+  cameraModeFromZoom,
+  computeWeaponStats,
+  createDefaultArsenal,
+  defaultZoomForCameraMode,
+} from './weapons';
 
 test('reputation starts Green Hat and transitions accurately across all 5 hats', () => {
   const start = { repWhite: 0, repGrey: 0, repBlack: 0, repScript: 0 };
@@ -56,15 +62,17 @@ test('field-of-view hides distant targets until a CCTV camera is hacked and cove
   const hackedCam = [{ x: 9.5, z: -36.5, radius: 26 }];
   assert.equal(isPointInVision(8, -42, player, hackedCam), true);
 
-  assert.equal(getDistrictName(0, 0), 'PRAÇA CENTRAL · SETOR 7');
-  assert.equal(getDistrictName(0, -45), 'DISTRITO BYTEPARK · NORTE');
-  assert.equal(getDistrictName(-45, 0), 'AVENIDA NEON · OESTE');
-  assert.equal(getDistrictName(45, 0), 'PORTO DIGITAL · LESTE');
-  assert.equal(getDistrictName(0, 45), 'PARQUE BITVERDE · SUL');
+  assert.equal(getDistrictName(0, 0), 'TECH CITY · PRAÇA CENTRAL');
+  assert.equal(getDistrictName(0, -45), 'TECH CITY · DISTRITO BYTEPARK');
+  assert.equal(getDistrictName(-45, 0), 'TECH CITY · AVENIDA NEON');
+  assert.equal(getDistrictName(45, 0), 'TECH CITY · DOCAS DIGITAIS');
+  assert.equal(getDistrictName(0, 45), 'TECH CITY · CAIS BITVERDE');
 
   const hackables = createInitialHackables();
   assert.ok(hackables.length >= 25);
   assert.equal(hackables.filter((h) => h.kind === 'camera').length, 10);
+  const carModels = new Set(hackables.filter((h) => h.kind === 'car').map((c) => c.carModel));
+  assert.equal(carModels.size, 7);
 });
 
 test('room hardware upgrades stack vision, RAM, puzzle time, and 3D printer flag', () => {
@@ -134,4 +142,32 @@ test('all 6 hacking mini-games solve deterministically on valid inputs', () => {
   assert.equal(dec.solved, false);
   const decSolved = submitDecryptGuess(dec, dec.secret);
   assert.equal(decSolved.solved, true);
+});
+
+test('weapon customization stats and scroll-wheel camera zoom map accurately', () => {
+  const arsenal = createDefaultArsenal();
+  const basePistol = computeWeaponStats('pistol_9mm', arsenal.configs.pistol_9mm);
+  assert.equal(basePistol.isSilenced, false);
+
+  const silencedExtended = computeWeaponStats('pistol_9mm', {
+    ...arsenal.configs.pistol_9mm,
+    muzzle: 'silencer',
+    magazine: 'extended',
+    optic: 'scope_4x',
+  });
+  assert.equal(silencedExtended.isSilenced, true);
+  assert.ok(silencedExtended.stealth > basePistol.stealth + 30);
+  assert.ok(silencedExtended.magSize > basePistol.magSize);
+  assert.ok(silencedExtended.range > basePistol.range);
+
+  const empStats = computeWeaponStats('emp_carbine', arsenal.configs.emp_carbine);
+  assert.equal(empStats.isEmp, true);
+  assert.ok(empStats.empPower >= 75);
+
+  assert.equal(cameraModeFromZoom(0.05), 'first_person');
+  assert.equal(cameraModeFromZoom(0.4), 'third_person');
+  assert.equal(cameraModeFromZoom(0.9), 'tactical');
+  assert.equal(cameraModeFromZoom(defaultZoomForCameraMode('first_person')), 'first_person');
+  assert.equal(cameraModeFromZoom(defaultZoomForCameraMode('third_person')), 'third_person');
+  assert.equal(cameraModeFromZoom(defaultZoomForCameraMode('tactical')), 'tactical');
 });

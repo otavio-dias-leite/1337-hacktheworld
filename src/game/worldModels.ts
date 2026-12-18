@@ -609,80 +609,292 @@ export function buildSecurityTurret(shadowMap: THREE.Texture): {
   return { root, head, opticMat, laserBeam, hitProxy };
 }
 
-export function buildAutonomousCar(
-  bodyColor: number,
-  shadowMap: THREE.Texture,
-  variant: 'sedan' | 'van' | 'taxi' = 'sedan',
-): {
+export interface VoxelVehicleBuilt {
   root: THREE.Group;
+  bodyGroup: THREE.Group;
+  frontWheels: THREE.Group[];
+  allWheelMeshes: THREE.Object3D[];
   headlightMat: THREE.MeshStandardMaterial;
+  sirenRedMat?: THREE.MeshStandardMaterial;
+  sirenBlueMat?: THREE.MeshStandardMaterial;
   hitProxy: THREE.Mesh;
-} {
+}
+
+export function buildVoxelVehicle(
+  bodyColor: number,
+  textures: WorldTexturePack,
+  model: 'sport_gt' | 'jdm_drift' | 'muscle' | 'suv_cyber' | 'taxi' | 'van' | 'police' = 'sport_gt',
+): VoxelVehicleBuilt {
   const root = new THREE.Group();
-  addContactShadow(root, variant === 'van' ? 2.7 : 2.35, shadowMap, 0.03);
+  const bodyGroup = new THREE.Group();
+  root.add(bodyGroup);
 
-  const paintMat = vMat(bodyColor, { roughness: 0.38, metalness: 0.42 });
-  const trimMat = vMat(0x1b2330, { roughness: 0.55, metalness: 0.3 });
-  const glassMat = vMat(0x132236, { roughness: 0.15, metalness: 0.72 });
+  const shadowRad = model === 'van' || model === 'suv_cyber' ? 2.75 : 2.45;
+  addContactShadow(root, shadowRad, textures.contactShadowMap, 0.03);
+
+  const paintMat = vMat(bodyColor, { roughness: 0.34, metalness: 0.45 });
+  const paintShade = vMat(new THREE.Color(bodyColor).multiplyScalar(0.75).getHex(), {
+    roughness: 0.44,
+    metalness: 0.38,
+  });
+  const trimMat = vMat(0x161d29, { roughness: 0.52, metalness: 0.34 });
+  const chromeMat = vMat(0xcbd5e1, { roughness: 0.25, metalness: 0.8 });
+  const glassMat = vMat(0x14263d, { roughness: 0.14, metalness: 0.78 });
   const tireMat = vMat(0x11151d, { roughness: 0.88 });
-  const hubMat = vMat(0x94a3b8, { roughness: 0.35, metalness: 0.65 });
+  const rimMat = vMat(0xb8c7d9, { roughness: 0.3, metalness: 0.75 });
+  const headlightMat = vMat(0xe0f2fe, { emissive: 0x7dd3fc, emissiveIntensity: 2.0 });
+  const tailMat = vMat(0xf43f5e, { emissive: 0xef4444, emissiveIntensity: 1.9 });
 
-  if (variant === 'van') {
-    addVoxel(root, 2.28, 0.52, 4.9, 0, 0.62, 0, trimMat, true);
-    addVoxel(root, 2.22, 1.56, 4.78, 0, 1.62, 0, paintMat, true);
-    addVoxel(root, 2.28, 0.72, 1.7, 0, 1.72, 1.35, glassMat);
-    // Serving awning + pixel rooftop sign
-    addVoxel(root, 0.72, 0.16, 2.35, 1.35, 2.15, -0.35, vMat(0xf59e0b, { emissive: 0xf59e0b, emissiveIntensity: 0.5 }));
-    addVoxel(root, 1.4, 0.42, 0.3, 0, 2.6, 0.4, vMat(0x38bdf8, { emissive: 0x38bdf8, emissiveIntensity: 1.1 }));
-  } else {
-    // Stepped voxel chassis, bumpers, cabin & roof
-    addVoxel(root, 2.12, 0.36, 4.65, 0, 0.5, 0, trimMat, true);
-    addVoxel(root, 2.04, 0.54, 4.42, 0, 0.86, 0, paintMat, true);
-    addVoxel(root, 1.82, 0.56, 2.25, 0, 1.38, -0.15, glassMat, true);
-    addVoxel(root, 1.74, 0.16, 1.85, 0, 1.7, -0.18, paintMat);
+  let sirenRedMat: THREE.MeshStandardMaterial | undefined;
+  let sirenBlueMat: THREE.MeshStandardMaterial | undefined;
+  let frontZ = 2.38;
+  let wheelX = 1.04;
+  let wheelY = 0.38;
+  let wheelZ = 1.44;
+  let wheelSize = 0.74;
 
-    if (variant === 'taxi') {
-      addVoxel(
-        root,
-        0.72,
-        0.24,
-        0.34,
-        0,
-        1.88,
-        -0.12,
-        vMat(0xfbbf24, { emissive: 0xf59e0b, emissiveIntensity: 1.5 }),
-      );
+  if (model === 'sport_gt') {
+    // Low wide supercar (Voltura GT-9) with racing stripes, rear wing, air intakes & twin exhausts
+    const stripeMat = vMat(bodyColor, { map: textures.carRacingHoodMap, roughness: 0.32, metalness: 0.48 });
+    addVoxel(bodyGroup, 2.24, 0.26, 4.78, 0, 0.38, 0, trimMat, true);
+    addVoxel(bodyGroup, 2.18, 0.44, 4.56, 0, 0.7, 0, stripeMat, true);
+    // Sculpted side intakes
+    addVoxel(bodyGroup, 2.28, 0.32, 1.35, 0, 0.68, -0.45, paintShade);
+    // Low aerodynamic cockpit
+    addVoxel(bodyGroup, 1.72, 0.42, 2.1, 0, 1.12, -0.1, glassMat, true);
+    addVoxel(bodyGroup, 1.62, 0.12, 1.6, 0, 1.38, -0.18, paintMat);
+    // Rear GT wing
+    addVoxel(bodyGroup, 0.12, 0.36, 0.18, -0.78, 1.06, -2.02, trimMat);
+    addVoxel(bodyGroup, 0.12, 0.36, 0.18, 0.78, 1.06, -2.02, trimMat);
+    addVoxel(bodyGroup, 2.2, 0.1, 0.38, 0, 1.24, -2.08, paintMat, true);
+    // Twin chrome exhausts
+    addVoxel(bodyGroup, 0.22, 0.18, 0.24, -0.42, 0.36, -2.38, chromeMat);
+    addVoxel(bodyGroup, 0.22, 0.18, 0.24, 0.42, 0.36, -2.38, chromeMat);
+    frontZ = 2.38;
+  } else if (model === 'jdm_drift') {
+    // Boxy JDM street tuner (Kaze R34-X) with widebody fenders, front intercooler, tall GT wing & quad round taillights
+    addVoxel(bodyGroup, 2.18, 0.3, 4.74, 0, 0.42, 0, trimMat, true);
+    addVoxel(bodyGroup, 2.12, 0.54, 4.52, 0, 0.82, 0, paintMat, true);
+    // Widebody fender flares
+    addVoxel(bodyGroup, 2.28, 0.38, 1.12, 0, 0.64, 1.4, paintShade);
+    addVoxel(bodyGroup, 2.28, 0.38, 1.18, 0, 0.64, -1.4, paintShade);
+    // Boxy JDM greenhouse
+    addVoxel(bodyGroup, 1.84, 0.54, 2.18, 0, 1.34, -0.18, glassMat, true);
+    addVoxel(bodyGroup, 1.78, 0.14, 1.86, 0, 1.66, -0.2, paintMat);
+    // Front chrome intercooler + hood vent
+    addVoxel(bodyGroup, 1.1, 0.28, 0.12, 0, 0.46, 2.36, chromeMat);
+    addVoxel(bodyGroup, 0.65, 0.08, 0.55, 0, 1.12, 1.25, trimMat);
+    // Iconic tall tuner wing
+    addVoxel(bodyGroup, 0.12, 0.44, 0.2, -0.82, 1.26, -2.0, paintShade);
+    addVoxel(bodyGroup, 0.12, 0.44, 0.2, 0.82, 1.26, -2.0, paintShade);
+    addVoxel(bodyGroup, 2.12, 0.1, 0.34, 0, 1.48, -2.06, paintMat, true);
+    // Quad JDM round-voxel taillights
+    for (const tx of [-0.74, -0.44, 0.44, 0.74]) {
+      addVoxel(bodyGroup, 0.2, 0.2, 0.12, tx, 0.86, -2.3, tailMat);
     }
+    frontZ = 2.38;
+  } else if (model === 'muscle') {
+    // Classic Muscle V8 (Trovão V8) with chrome supercharger blower on long hood & dual stripes
+    const stripeMat = vMat(bodyColor, { map: textures.carRacingHoodMap, roughness: 0.36, metalness: 0.45 });
+    addVoxel(bodyGroup, 2.18, 0.34, 4.92, 0, 0.46, 0, trimMat, true);
+    addVoxel(bodyGroup, 2.12, 0.56, 4.74, 0, 0.88, 0, stripeMat, true);
+    // Chrome supercharger blower sticking out of hood!
+    addVoxel(bodyGroup, 0.72, 0.36, 0.88, 0, 1.32, 1.25, chromeMat, true);
+    addVoxel(bodyGroup, 0.6, 0.14, 0.22, 0, 1.48, 1.66, vMat(0xf43f5e, { emissive: 0xef4444, emissiveIntensity: 0.6 }));
+    // Fastback cabin
+    addVoxel(bodyGroup, 1.84, 0.5, 2.05, 0, 1.38, -0.42, glassMat, true);
+    addVoxel(bodyGroup, 1.76, 0.14, 1.72, 0, 1.68, -0.46, paintMat);
+    // Chrome front/rear bumpers
+    addVoxel(bodyGroup, 2.24, 0.2, 0.22, 0, 0.48, 2.46, chromeMat);
+    addVoxel(bodyGroup, 2.24, 0.2, 0.22, 0, 0.48, -2.46, chromeMat);
+    frontZ = 2.46;
+  } else if (model === 'suv_cyber') {
+    // Tall boxy off-road SUV (Titan 4x4) with roof rack, rear spare tire & front bull-bar
+    wheelY = 0.48;
+    wheelSize = 0.92;
+    addVoxel(bodyGroup, 2.28, 0.42, 4.86, 0, 0.64, 0, trimMat, true);
+    addVoxel(bodyGroup, 2.22, 0.64, 4.68, 0, 1.12, 0, paintMat, true);
+    addVoxel(bodyGroup, 2.12, 0.76, 3.15, 0, 1.78, -0.35, glassMat, true);
+    addVoxel(bodyGroup, 2.14, 0.16, 3.22, 0, 2.2, -0.35, paintMat);
+    // Roof expedition rack + LED light bar
+    addVoxel(bodyGroup, 1.9, 0.16, 2.4, 0, 2.38, -0.4, trimMat);
+    addVoxel(bodyGroup, 1.5, 0.14, 0.14, 0, 2.34, 1.15, headlightMat);
+    // Front bull-bar + rear mounted spare tire
+    addVoxel(bodyGroup, 1.9, 0.42, 0.18, 0, 0.88, 2.52, trimMat);
+    addVoxel(bodyGroup, 0.88, 0.88, 0.36, 0, 1.24, -2.48, tireMat);
+    addVoxel(bodyGroup, 0.44, 0.44, 0.4, 0, 1.24, -2.48, rimMat);
+    frontZ = 2.46;
+  } else if (model === 'van') {
+    // ByteCola Street Food Truck / Delivery Van with pixel menu art & glowing serving awning
+    wheelY = 0.44;
+    wheelSize = 0.84;
+    const vanArt = vMat(0xffffff, { map: textures.carVanArtMap, roughness: 0.48 });
+    addVoxel(bodyGroup, 2.3, 0.5, 5.0, 0, 0.62, 0, trimMat, true);
+    addVoxel(bodyGroup, 2.24, 1.62, 4.84, 0, 1.64, 0, vanArt, true);
+    addVoxel(bodyGroup, 2.28, 0.72, 1.68, 0, 1.72, 1.4, glassMat);
+    addVoxel(bodyGroup, 0.78, 0.16, 2.4, 1.4, 2.18, -0.35, vMat(0xf59e0b, { emissive: 0xf59e0b, emissiveIntensity: 0.55 }));
+    addVoxel(bodyGroup, 1.48, 0.44, 0.3, 0, 2.66, 0.42, vMat(0x38bdf8, { emissive: 0x38bdf8, emissiveIntensity: 1.25 }));
+    frontZ = 2.52;
+  } else if (model === 'police') {
+    // GridOS Interceptor Cruiser with black-and-white livery, push bumper & animated red/blue voxel lightbar!
+    const policeSide = vMat(0xffffff, { map: textures.carPoliceSideMap, roughness: 0.38, metalness: 0.42 });
+    addVoxel(bodyGroup, 2.14, 0.36, 4.74, 0, 0.48, 0, trimMat, true);
+    addVoxel(bodyGroup, 2.08, 0.56, 4.54, 0, 0.88, 0, policeSide, true);
+    addVoxel(bodyGroup, 1.84, 0.54, 2.28, 0, 1.4, -0.15, glassMat, true);
+    addVoxel(bodyGroup, 1.78, 0.16, 1.94, 0, 1.72, -0.16, vMat(0xf1f5f9, { roughness: 0.35 }));
+    // Push bumper
+    addVoxel(bodyGroup, 1.4, 0.4, 0.24, 0, 0.68, 2.44, trimMat);
+    // Red & Blue siren bar
+    sirenRedMat = vMat(0xf43f5e, { emissive: 0xf43f5e, emissiveIntensity: 2.4 });
+    sirenBlueMat = vMat(0x38bdf8, { emissive: 0x38bdf8, emissiveIntensity: 2.4 });
+    addVoxel(bodyGroup, 0.52, 0.22, 0.28, -0.36, 1.9, -0.12, sirenRedMat);
+    addVoxel(bodyGroup, 0.22, 0.22, 0.28, 0, 1.9, -0.12, chromeMat);
+    addVoxel(bodyGroup, 0.52, 0.22, 0.28, 0.36, 1.9, -0.12, sirenBlueMat);
+    frontZ = 2.38;
+  } else {
+    // taxi — Retro-cyber yellow checkered BitTáxi
+    const taxiMat = vMat(0xffffff, { map: textures.carTaxiStripeMap, roughness: 0.4, metalness: 0.35 });
+    addVoxel(bodyGroup, 2.12, 0.36, 4.65, 0, 0.5, 0, trimMat, true);
+    addVoxel(bodyGroup, 2.06, 0.54, 4.46, 0, 0.88, 0, taxiMat, true);
+    addVoxel(bodyGroup, 1.82, 0.56, 2.25, 0, 1.4, -0.15, glassMat, true);
+    addVoxel(bodyGroup, 1.74, 0.16, 1.88, 0, 1.72, -0.16, vMat(0xf59e0b, { roughness: 0.4 }));
+    addVoxel(
+      bodyGroup,
+      0.78,
+      0.26,
+      0.34,
+      0,
+      1.92,
+      -0.12,
+      vMat(0xfde047, { emissive: 0xf59e0b, emissiveIntensity: 1.7 }),
+    );
+    frontZ = 2.34;
   }
 
-  const headlightMat = vMat(0xe0f2fe, { emissive: 0x7dd3fc, emissiveIntensity: 1.8 });
-  const frontZ = variant === 'van' ? 2.48 : 2.34;
-  addVoxel(root, 0.48, 0.18, 0.1, -0.66, 0.78, frontZ, headlightMat);
-  addVoxel(root, 0.48, 0.18, 0.1, 0.66, 0.78, frontZ, headlightMat);
+  // Headlights & Taillights (for models without custom quad tails)
+  addVoxel(bodyGroup, 0.5, 0.18, 0.1, -0.68, wheelY + 0.42, frontZ, headlightMat);
+  addVoxel(bodyGroup, 0.5, 0.18, 0.1, 0.68, wheelY + 0.42, frontZ, headlightMat);
+  if (model !== 'jdm_drift') {
+    addVoxel(bodyGroup, 1.84, 0.18, 0.1, 0, wheelY + 0.46, -frontZ, tailMat);
+  }
 
-  const tailMat = vMat(0xf43f5e, { emissive: 0xef4444, emissiveIntensity: 1.7 });
-  addVoxel(root, 1.8, 0.16, 0.1, 0, 0.82, -frontZ, tailMat);
-
-  // Chunky Voxel Wheels
-  const wheelCoords: Array<[number, number, number]> = [
-    [-1.02, 0.38, 1.42],
-    [1.02, 0.38, 1.42],
-    [-1.02, 0.38, -1.42],
-    [1.02, 0.38, -1.42],
+  // Chunky Voxel Wheels with front steering pivots!
+  const frontWheels: THREE.Group[] = [];
+  const allWheelMeshes: THREE.Object3D[] = [];
+  const wheelCoords: Array<[number, number, number, boolean]> = [
+    [-wheelX, wheelY, wheelZ, true],
+    [wheelX, wheelY, wheelZ, true],
+    [-wheelX, wheelY, -wheelZ, false],
+    [wheelX, wheelY, -wheelZ, false],
   ];
-  for (const [wx, wy, wz] of wheelCoords) {
-    addVoxel(root, 0.32, 0.74, 0.74, wx, wy, wz, tireMat);
-    addVoxel(root, 0.36, 0.36, 0.36, wx, wy, wz, hubMat);
+  for (const [wx, wy, wz, isFront] of wheelCoords) {
+    const pivot = new THREE.Group();
+    pivot.position.set(wx, wy, wz);
+    const spinGroup = new THREE.Group();
+    addVoxel(spinGroup, 0.34, wheelSize, wheelSize, 0, 0, 0, tireMat);
+    addVoxel(spinGroup, 0.38, wheelSize * 0.48, wheelSize * 0.48, 0, 0, 0, rimMat);
+    addVoxel(spinGroup, 0.4, wheelSize * 0.16, wheelSize * 0.42, 0, 0, 0, trimMat);
+    pivot.add(spinGroup);
+    root.add(pivot);
+    if (isFront) frontWheels.push(pivot);
+    allWheelMeshes.push(spinGroup);
   }
 
   const hitProxy = new THREE.Mesh(
-    new THREE.BoxGeometry(2.5, 2.3, 5.1),
+    new THREE.BoxGeometry(2.6, 2.4, 5.2),
     new THREE.MeshBasicMaterial({ visible: false }),
   );
-  hitProxy.position.y = 1.15;
+  hitProxy.position.y = 1.2;
   root.add(hitProxy);
 
-  return { root, headlightMat, hitProxy };
+  return {
+    root,
+    bodyGroup,
+    frontWheels,
+    allWheelMeshes,
+    headlightMat,
+    sirenRedMat,
+    sirenBlueMat,
+    hitProxy,
+  };
+}
+
+/**
+ * Pilotable Flying Voxel Quad-Drone (deployed by player with [6])
+ */
+export function buildPilotableDrone(): {
+  root: THREE.Group;
+  rotors: THREE.Mesh[];
+} {
+  const root = new THREE.Group();
+  const hullMat = vMat(0x1e293b, { metalness: 0.55, roughness: 0.32 });
+  const accentMat = vMat(0x38bdf8, { emissive: 0x22d3ee, emissiveIntensity: 2.2 });
+  const tailLedMat = vMat(0xf43f5e, { emissive: 0xf43f5e, emissiveIntensity: 2.0 });
+  const bladeMat = vMat(0xe2e8f0, { roughness: 0.35, metalness: 0.4 });
+
+  // Central voxel fuselage + camera gimbal eye
+  addVoxel(root, 0.72, 0.24, 0.88, 0, 0, 0, hullMat);
+  addVoxel(root, 0.48, 0.14, 0.52, 0, 0.16, -0.04, vMat(0x334155));
+  addVoxel(root, 0.32, 0.22, 0.24, 0, -0.14, 0.38, hullMat);
+  addVoxel(root, 0.18, 0.14, 0.1, 0, -0.14, 0.5, accentMat);
+  addVoxel(root, 0.44, 0.08, 0.08, 0, 0.06, -0.46, tailLedMat);
+
+  const rotors: THREE.Mesh[] = [];
+  for (const [rx, rz] of [
+    [-0.64, 0.56],
+    [0.64, 0.56],
+    [-0.64, -0.56],
+    [0.64, -0.56],
+  ]) {
+    addVoxel(root, 0.16, 0.08, 0.16, rx * 0.55, 0.04, rz * 0.55, hullMat);
+    addVoxel(root, 0.24, 0.12, 0.24, rx, 0.08, rz, hullMat);
+    addVoxel(root, 0.3, 0.04, 0.3, rx, 0.04, rz, accentMat);
+    const blade = addVoxel(root, 0.78, 0.03, 0.1, rx, 0.17, rz, bladeMat);
+    rotors.push(blade);
+  }
+
+  return { root, rotors };
+}
+
+/**
+ * Pilotable Voxel RC Jumper Buggy (deployed by player with [7])
+ */
+export function buildRcJumperCar(shadowMap: THREE.Texture): {
+  root: THREE.Group;
+  wheels: THREE.Mesh[];
+} {
+  const root = new THREE.Group();
+  addContactShadow(root, 0.85, shadowMap, 0.02);
+
+  const bodyMat = vMat(0xf59e0b, { roughness: 0.35, metalness: 0.4 });
+  const darkMat = vMat(0x182030, { roughness: 0.55 });
+  const glowMat = vMat(0x38bdf8, { emissive: 0x38bdf8, emissiveIntensity: 2.2 });
+  const tireMat = vMat(0x0f141c, { roughness: 0.9 });
+
+  // Agile RC stunt chassis + rear wing + whip antenna
+  addVoxel(root, 0.72, 0.22, 1.18, 0, 0.28, 0, bodyMat);
+  addVoxel(root, 0.56, 0.2, 0.52, 0, 0.46, -0.06, darkMat);
+  addVoxel(root, 0.44, 0.12, 0.14, 0, 0.44, 0.22, glowMat);
+  // Spoiler
+  addVoxel(root, 0.76, 0.08, 0.22, 0, 0.64, -0.52, bodyMat);
+  addVoxel(root, 0.08, 0.22, 0.08, -0.24, 0.5, -0.5, darkMat);
+  addVoxel(root, 0.08, 0.22, 0.08, 0.24, 0.5, -0.5, darkMat);
+  // Tall glowing RC radio antenna
+  addVoxel(root, 0.05, 0.82, 0.05, -0.24, 0.88, -0.36, darkMat);
+  addVoxel(root, 0.12, 0.12, 0.12, -0.24, 1.32, -0.36, glowMat);
+
+  const wheels: THREE.Mesh[] = [];
+  for (const [wx, wz] of [
+    [-0.46, 0.38],
+    [0.46, 0.38],
+    [-0.46, -0.38],
+    [0.46, -0.38],
+  ]) {
+    const w = addVoxel(root, 0.22, 0.38, 0.38, wx, 0.2, wz, tireMat);
+    wheels.push(w);
+  }
+
+  return { root, wheels };
 }
 
 export function buildSmartTerminal(

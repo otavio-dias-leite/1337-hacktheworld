@@ -8,6 +8,63 @@ export type PuzzleKind = 'circuit' | 'hex' | 'ports' | 'signal' | 'timing' | 'de
 
 export type CameraMode = 'tactical' | 'third_person' | 'first_person';
 
+export type ControlMode = 'on_foot' | 'driving_car' | 'flying_drone' | 'rc_car';
+
+export type CarModel =
+  | 'sport_gt'
+  | 'jdm_drift'
+  | 'muscle'
+  | 'suv_cyber'
+  | 'taxi'
+  | 'van'
+  | 'police';
+
+export type WeaponId =
+  | 'pistol_9mm'
+  | 'emp_carbine'
+  | 'smg_vector'
+  | 'shotgun_breach'
+  | 'rifle_pulse';
+
+export type MuzzleModId = 'none' | 'silencer' | 'compensator' | 'emp_diffuser';
+export type OpticModId = 'none' | 'red_dot' | 'holo' | 'scope_4x';
+export type MagazineModId = 'standard' | 'extended' | 'drum' | 'overclock_cell';
+export type UnderbarrelModId = 'none' | 'vertical_grip' | 'tactical_laser' | 'led_light';
+export type StockModId = 'none' | 'folding' | 'heavy_tactical';
+export type WeaponFinishId = 'carbon' | 'grid_cyan' | 'gold_1337' | 'crimson' | 'olive_ops';
+
+export interface WeaponAttachments {
+  muzzle: MuzzleModId;
+  optic: OpticModId;
+  magazine: MagazineModId;
+  underbarrel: UnderbarrelModId;
+  stock: StockModId;
+  finish: WeaponFinishId;
+}
+
+export interface WeaponArsenalState {
+  equippedWeaponId: WeaponId;
+  unlockedWeapons: WeaponId[];
+  unlockedMods: string[];
+  configs: Record<WeaponId, WeaponAttachments>;
+}
+
+export interface ComputedWeaponStats {
+  damage: number;
+  empPower: number;
+  fireRate: number; // shots/sec
+  accuracy: number; // 0..100
+  stealth: number; // 0..100 (silencer boosts drastically)
+  range: number; // meters
+  magSize: number;
+  reloadTime: number; // seconds
+  pellets: number;
+  isSilenced: boolean;
+  isEmp: boolean;
+  hasLaser: boolean;
+  hasLight: boolean;
+}
+
 export type GameMode = 'title' | 'playing' | 'paused' | 'gameover';
 
 export type WorldView = 'city' | 'my_room' | 'visit_room';
@@ -50,6 +107,8 @@ export interface RoomHardwareItem {
 export interface HackableEntity {
   id: string;
   kind: HackableKind;
+  carModel?: CarModel;
+  carColor?: number;
   label: string;
   ip: string;
   x: number;
@@ -171,6 +230,19 @@ export interface HudSnapshot {
   activeCameraId: string | null;
   activeCameraLabel: string | null;
   cameraMode: CameraMode;
+  cameraZoom: number;
+  controlMode: ControlMode;
+  drivingCarLabel: string | null;
+  vehicleSpeedKmh: number;
+  droneAltitude: number;
+  nearestDrivableCar: { id: string; label: string } | null;
+  equippedWeaponId: WeaponId;
+  equippedWeaponName: string;
+  ammo: number;
+  maxAmmo: number;
+  reloading: boolean;
+  weaponSilenced: boolean;
+  weaponIsEmp: boolean;
   districtName: string;
   droneScanRemaining: number;
   sprintActive: boolean;

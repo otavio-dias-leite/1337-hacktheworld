@@ -49,9 +49,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       {/* Top quiet brand / account row */}
       <div className="flex items-center justify-between gap-4 pointer-events-auto">
         <div className="flex items-center gap-3 text-xs text-slate-300 font-mono-tech">
-          <span className="text-sky-400 font-semibold">PRAÇA CENTRAL</span>
+          <span className="text-sky-400 font-semibold">ILHA TECH CITY</span>
           <span aria-hidden="true" className="text-slate-600">·</span>
-          <span>5 DISTRITOS</span>
+          <span>PIXEL ART 32 BITS</span>
           <span aria-hidden="true" className="text-slate-600">·</span>
           <span>VOXEL MMO 3D</span>
         </div>
@@ -114,31 +114,31 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             x="92"
             y="64"
             fill="#f8fafc"
-            fontFamily="Chakra Petch, sans-serif"
+            fontFamily="Silkscreen, monospace"
             fontWeight="700"
-            fontSize="60"
-            letterSpacing="3"
+            fontSize="56"
+            letterSpacing="2"
           >
             1337
           </text>
-          <rect x="94" y="76" width="220" height="3" fill="url(#accentBar)" />
+          <rect x="94" y="76" width="240" height="4" fill="url(#accentBar)" />
           <text
             x="94"
             y="108"
             fill="#cbd5e1"
-            fontFamily="Chakra Petch, sans-serif"
+            fontFamily="Silkscreen, monospace"
             fontWeight="700"
-            fontSize="26"
-            letterSpacing="4.5"
+            fontSize="22"
+            letterSpacing="2"
           >
             HACK THE WORLD
           </text>
         </svg>
 
         <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-7 max-w-md">
-          Tudo na cidade é hackeável. Assuma câmeras GridOS para expandir sua visão na
-          escuridão, alterne para 1ª pessoa, resolva 6 mini-games de invasão, defina seu
-          chapéu de reputação e construa seu quarto hacker online.
+          Explore a ilha sombria de Tech City sob chuva em pixel art 32 bits. Dirija carros,
+          pilote drones e carrinhos RC, escale prédios, monte armas na bancada 3D e entre no
+          seu quarto hacker para operar o PC.
         </p>
 
         {/* Primary Action Cluster (<= 3 menu actions) */}
@@ -185,9 +185,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       {/* Bottom flat borderless control hint line */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200 font-mono-tech hud-text-shadow">
         <span>
-          WASD Mover · V Câmera (Tática/3ª/1ª) · E Hackear · R Scan · C Câmeras · Esc Pausar
+          WASD Mover · Space Pular/Escalar · F Dirigir · 6 Drone · 7 RC · B Armas · X Tiro · Scroll Zoom
         </span>
-        <span className="text-slate-200 hud-text-shadow">PC &amp; Android Touch Ready</span>
+        <span className="text-slate-200 hud-text-shadow">32-Bit Audio · PC &amp; Android</span>
       </div>
     </div>
   );
