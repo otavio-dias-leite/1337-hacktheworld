@@ -713,7 +713,7 @@ export default function App() {
     (target: PlayerProfile) => {
       soundEngine.purchaseItem();
       if (user && !target.isShowcase) {
-        void giveRoomKudos(target.uid, target.roomKudos).catch(console.error);
+        void giveRoomKudos(target.uid).catch(console.error);
       }
       setVisitingProfile((prev) =>
         prev && prev.uid === target.uid ? { ...prev, roomKudos: prev.roomKudos + 1 } : prev,
