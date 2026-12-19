@@ -3,6 +3,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  increment,
   limit,
   onSnapshot,
   orderBy,
@@ -217,12 +218,12 @@ export function subscribePublicPlayers(
   );
 }
 
-export async function giveRoomKudos(targetUid: string, currentKudos: number): Promise<void> {
+export async function giveRoomKudos(targetUid: string): Promise<void> {
   if (!auth.currentUser || auth.currentUser.uid === targetUid) return;
   const path = `players/${targetUid}`;
   try {
     await updateDoc(doc(db, 'players', targetUid), {
-      roomKudos: currentKudos + 1,
+      roomKudos: increment(1),
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
